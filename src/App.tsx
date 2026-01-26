@@ -5,6 +5,7 @@ import Colis from './pages/Colis'
 import NavBar from './components/NavBar'
 import { Toaster } from 'sonner'
 import LoginComponent from './pages/Login'
+import RegisterComponent from './pages/Register'
 import IsLoggedIn from './guards/NonAuthGuard'
 import NotFound from './pages/NotFound'
 import Unauthorized from './pages/Unauthorized'
@@ -29,6 +30,11 @@ function App() {
               <LoginComponent />
             </IsLoggedIn>
           } />
+          <Route path="/auth/register" element={
+            <IsLoggedIn>
+              <RegisterComponent />
+            </IsLoggedIn>
+          } />
           <Route path='/admin/users' element={
             <HasAuthority allowedRoles={["Manager"]}>
               <Profile />
@@ -38,7 +44,7 @@ function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
 
-        <Toaster richColors position="bottom-right" />
+        <Toaster richColors position="bottom-right" theme="dark" />
       </BrowserRouter>
     </>
   )
