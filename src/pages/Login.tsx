@@ -19,16 +19,16 @@ export default function LoginComponent() {
             navigate("/colis");
         }
         catch (error: any) {
-            toast.error(error.response?.data?.message);
+            toast.error(error.response?.data?.message || "Login failed");
         }
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-white py-12 px-4 sm:px-6 lg:px-8">
+        <div className="min-h-screen flex items-center justify-center bg-slate-950 py-12 px-4 sm:px-6 lg:px-8 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-blue-900/20 via-slate-950 to-slate-950">
             <div className="max-w-md w-full">
                 {/* Header */}
                 <div className="text-center mb-10">
-                    <div className="inline-flex items-center justify-center w-20 h-20 bg-blue-600 rounded-2xl shadow-xl mb-6 transform hover:rotate-6 transition-transform duration-300">
+                    <div className="inline-flex items-center justify-center w-20 h-20 bg-blue-600 rounded-2xl shadow-[0_0_30px_rgba(37,99,235,0.3)] mb-6 transform hover:rotate-6 transition-transform duration-300">
                         <svg
                             className="w-12 h-12 text-white"
                             fill="none"
@@ -43,24 +43,24 @@ export default function LoginComponent() {
                             />
                         </svg>
                     </div>
-                    <h2 className="text-4xl font-extrabold text-gray-900 tracking-tight">
+                    <h2 className="text-4xl font-extrabold text-white tracking-tight">
                         Welcome Back
                     </h2>
-                    <p className="mt-3 text-lg text-gray-600">
+                    <p className="mt-3 text-lg text-slate-400">
                         Please enter your details to sign in
                     </p>
                 </div>
 
                 {/* Login Form Card */}
-                <div className="bg-white/70 backdrop-blur-xl border border-white/20 p-8 rounded-3xl shadow-2xl relative overflow-hidden group">
+                <div className="bg-slate-900/50 backdrop-blur-xl border border-slate-800 p-8 rounded-3xl shadow-2xl relative overflow-hidden group">
                     {/* Decorative circle */}
-                    <div className="absolute -top-24 -right-24 w-48 h-48 bg-blue-100 rounded-full opacity-50 group-hover:scale-110 transition-transform duration-500"></div>
+                    <div className="absolute -top-24 -right-24 w-48 h-48 bg-blue-900/20 rounded-full opacity-50 group-hover:scale-110 transition-transform duration-500"></div>
 
                     <form onSubmit={handleSubmit} className="space-y-6 relative z-10">
                         {/* Email Field */}
                         <div className="space-y-2">
                             <label
-                                className="block text-sm font-semibold text-gray-700 ml-1"
+                                className="block text-sm font-semibold text-slate-300 ml-1"
                                 htmlFor="email"
                             >
                                 Email Address
@@ -68,7 +68,7 @@ export default function LoginComponent() {
                             <div className="relative">
                                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                                     <svg
-                                        className="h-5 w-5 text-gray-400 group-focus-within:text-blue-500 transition-colors"
+                                        className="h-5 w-5 text-slate-500 group-focus-within:text-blue-500 transition-colors"
                                         fill="none"
                                         stroke="currentColor"
                                         viewBox="0 0 24 24"
@@ -89,7 +89,7 @@ export default function LoginComponent() {
                                     onChange={(e) => setEmail(e.target.value)}
                                     required
                                     placeholder="name@company.com"
-                                    className="block w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 text-gray-900 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none"
+                                    className="block w-full pl-11 pr-4 py-3 bg-slate-800/50 border border-slate-700 text-white rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none placeholder:text-slate-500"
                                 />
                             </div>
                         </div>
@@ -98,14 +98,14 @@ export default function LoginComponent() {
                         <div className="space-y-2">
                             <div className="flex justify-between items-center ml-1">
                                 <label
-                                    className="text-sm font-semibold text-gray-700"
+                                    className="text-sm font-semibold text-slate-300"
                                     htmlFor="password"
                                 >
                                     Password
                                 </label>
                                 <a
                                     href="#"
-                                    className="text-xs font-semibold text-blue-600 hover:text-blue-700 transition-colors"
+                                    className="text-xs font-semibold text-blue-500 hover:text-blue-400 transition-colors"
                                 >
                                     Forgot password?
                                 </a>
@@ -113,7 +113,7 @@ export default function LoginComponent() {
                             <div className="relative">
                                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                                     <svg
-                                        className="h-5 w-5 text-gray-400"
+                                        className="h-5 w-5 text-slate-500"
                                         fill="none"
                                         stroke="currentColor"
                                         viewBox="0 0 24 24"
@@ -134,7 +134,7 @@ export default function LoginComponent() {
                                     onChange={(e) => setPassword(e.target.value)}
                                     required
                                     placeholder="••••••••"
-                                    className="block w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 text-gray-900 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none"
+                                    className="block w-full pl-11 pr-4 py-3 bg-slate-800/50 border border-slate-700 text-white rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none placeholder:text-slate-500"
                                 />
                             </div>
                         </div>
@@ -145,11 +145,11 @@ export default function LoginComponent() {
                                 id="remember-me"
                                 name="remember-me"
                                 type="checkbox"
-                                className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded cursor-pointer"
+                                className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-slate-700 rounded cursor-pointer bg-slate-800"
                             />
                             <label
                                 htmlFor="remember-me"
-                                className="ml-2 block text-sm text-gray-600 cursor-pointer select-none"
+                                className="ml-2 block text-sm text-slate-400 cursor-pointer select-none"
                             >
                                 Remember this device
                             </label>
@@ -179,11 +179,11 @@ export default function LoginComponent() {
                         </button>
 
                         {/* Register Link */}
-                        <p className="text-center text-sm text-gray-600">
+                        <p className="text-center text-sm text-slate-400">
                             Don't have an account?{" "}
                             <Link
                                 to="/auth/register"
-                                className="font-bold text-blue-600 hover:text-blue-700 transition-colors"
+                                className="font-bold text-blue-500 hover:text-blue-400 transition-colors"
                             >
                                 Join now
                             </Link>
@@ -191,18 +191,18 @@ export default function LoginComponent() {
 
                         {/* Divider */}
                         <div className="relative flex items-center py-4">
-                            <div className="flex-grow border-t border-gray-200"></div>
-                            <span className="flex-shrink mx-4 text-gray-400 text-xs font-semibold uppercase tracking-wider">
+                            <div className="flex-grow border-t border-slate-800"></div>
+                            <span className="flex-shrink mx-4 text-slate-500 text-xs font-semibold uppercase tracking-wider">
                                 Or continue with
                             </span>
-                            <div className="flex-grow border-t border-gray-200"></div>
+                            <div className="flex-grow border-t border-slate-800"></div>
                         </div>
 
                         {/* Social Login Buttons */}
                         <div className="grid grid-cols-2 gap-4">
                             <button
                                 type="button"
-                                className="flex items-center justify-center py-3 px-4 border border-gray-200 rounded-xl bg-white hover:bg-gray-50 transition-all shadow-sm hover:shadow-md group"
+                                className="flex items-center justify-center py-3 px-4 border border-slate-700 rounded-xl bg-slate-800/50 hover:bg-slate-800 transition-all shadow-sm hover:shadow-md group"
                             >
                                 <svg className="w-5 h-5 mr-2" viewBox="0 0 48 48">
                                     <path
@@ -222,18 +222,18 @@ export default function LoginComponent() {
                                         d="M43.611,20.083L43.611,20.083L42,20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"
                                     ></path>
                                 </svg>
-                                <span className="text-sm font-semibold text-gray-700">
+                                <span className="text-sm font-semibold text-slate-300">
                                     Google
                                 </span>
                             </button>
                             <button
                                 type="button"
-                                className="flex items-center justify-center py-3 px-4 border border-gray-200 rounded-xl bg-white hover:bg-gray-50 transition-all shadow-sm hover:shadow-md group"
+                                className="flex items-center justify-center py-3 px-4 border border-slate-700 rounded-xl bg-slate-800/50 hover:bg-slate-800 transition-all shadow-sm hover:shadow-md group"
                             >
                                 <svg className="w-5 h-5 mr-2" fill="#1877F2" viewBox="0 0 24 24">
                                     <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
                                 </svg>
-                                <span className="text-sm font-semibold text-gray-700">
+                                <span className="text-sm font-semibold text-slate-300">
                                     Facebook
                                 </span>
                             </button>
