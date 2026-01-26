@@ -1,35 +1,47 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import './App.css'
+import Home from './pages/Home'
+import Colis from './pages/Colis'
+import NavBar from './components/NavBar'
+import { Toaster } from 'sonner'
+import LoginComponent from './pages/Login'
+import IsLoggedIn from './guards/NonAuthGuard'
+import NotFound from './pages/NotFound'
+import Unauthorized from './pages/Unauthorized'
+import HasAuthority from './guards/AuthGuard'
+import { Profile } from './pages/Profile'
 
 function App() {
-  const [count, setCount] = useState(0)
-
   return (
     <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
+      <BrowserRouter>
+        <NavBar></NavBar>
+
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/colis" element={
+            <HasAuthority allowedRoles={["Manager", "Sender", "Livreur", "Receiver"]}>
+              <Colis />
+            </HasAuthority>
+          } />
+          <Route path="/auth/login" element={
+            <IsLoggedIn>
+              <LoginComponent />
+            </IsLoggedIn>
+          } />
+          <Route path='/admin/users' element={
+            <HasAuthority allowedRoles={["Manager"]}>
+              <Profile />
+            </HasAuthority>
+          } />
+          <Route path="/unauthorized" element={<Unauthorized />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+
+        <Toaster richColors position="bottom-right" />
+      </BrowserRouter>
     </>
   )
 }
 
-export default App
+export default App;
