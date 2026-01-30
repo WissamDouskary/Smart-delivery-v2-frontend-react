@@ -2,16 +2,19 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Login } from "../services/AuthService";
 import { toast } from "sonner";
+import CustomSpinner from "../components/Spinner";
 
 export default function LoginComponent() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [loading, setLoading] = useState(false);
 
     const navigate = useNavigate();
 
     const handleSubmit = async (e: any) => {
         e.preventDefault();
         try {
+            setLoading(true);
             const response = await Login(email, password);
             localStorage.setItem("token", response.token);
             localStorage.setItem("userRole", response.userRole);
@@ -20,17 +23,19 @@ export default function LoginComponent() {
         }
         catch (error: any) {
             toast.error(error.response?.data?.message || "Login failed");
+        } finally {
+            setLoading(false)
         }
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center bg-slate-950 py-12 px-4 sm:px-6 lg:px-8 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-blue-900/20 via-slate-950 to-slate-950">
+        <div className="min-h-screen flex items-center justify-center bg-slate-50 py-12 px-4 sm:px-6 lg:px-8">
             <div className="max-w-md w-full">
                 {/* Header */}
                 <div className="text-center mb-10">
-                    <div className="inline-flex items-center justify-center w-20 h-20 bg-blue-600 rounded-2xl shadow-[0_0_30px_rgba(37,99,235,0.3)] mb-6 transform hover:rotate-6 transition-transform duration-300">
+                    <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-600 rounded-xl mb-6 shadow-sm">
                         <svg
-                            className="w-12 h-12 text-white"
+                            className="w-8 h-8 text-white"
                             fill="none"
                             stroke="currentColor"
                             viewBox="0 0 24 24"
@@ -43,24 +48,25 @@ export default function LoginComponent() {
                             />
                         </svg>
                     </div>
-                    <h2 className="text-4xl font-extrabold text-white tracking-tight">
+                    <h2 className="text-3xl font-bold text-slate-900 tracking-tight">
                         Welcome Back
                     </h2>
-                    <p className="mt-3 text-lg text-slate-400">
+                    <p className="mt-2 text-slate-500">
                         Please enter your details to sign in
                     </p>
                 </div>
 
-                {/* Login Form Card */}
-                <div className="bg-slate-900/50 backdrop-blur-xl border border-slate-800 p-8 rounded-3xl shadow-2xl relative overflow-hidden group">
-                    {/* Decorative circle */}
-                    <div className="absolute -top-24 -right-24 w-48 h-48 bg-blue-900/20 rounded-full opacity-50 group-hover:scale-110 transition-transform duration-500"></div>
+                {loading &&
+                    <CustomSpinner></CustomSpinner>
+                }
 
-                    <form onSubmit={handleSubmit} className="space-y-6 relative z-10">
+                {/* Login Form Card */}
+                <div className="bg-white border border-slate-200 p-8 rounded-2xl shadow-sm">
+                    <form onSubmit={handleSubmit} className="space-y-6">
                         {/* Email Field */}
-                        <div className="space-y-2">
+                        <div className="space-y-1.5">
                             <label
-                                className="block text-sm font-semibold text-slate-300 ml-1"
+                                className="block text-sm font-semibold text-slate-700 ml-1"
                                 htmlFor="email"
                             >
                                 Email Address
@@ -68,7 +74,7 @@ export default function LoginComponent() {
                             <div className="relative">
                                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                                     <svg
-                                        className="h-5 w-5 text-slate-500 group-focus-within:text-blue-500 transition-colors"
+                                        className="h-5 w-5 text-slate-400"
                                         fill="none"
                                         stroke="currentColor"
                                         viewBox="0 0 24 24"
@@ -89,23 +95,23 @@ export default function LoginComponent() {
                                     onChange={(e) => setEmail(e.target.value)}
                                     required
                                     placeholder="name@company.com"
-                                    className="block w-full pl-11 pr-4 py-3 bg-slate-800/50 border border-slate-700 text-white rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none placeholder:text-slate-500"
+                                    className="block w-full pl-11 pr-4 py-2.5 bg-white border border-slate-200 text-slate-900 rounded-lg focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none placeholder:text-slate-400"
                                 />
                             </div>
                         </div>
 
                         {/* Password Field */}
-                        <div className="space-y-2">
+                        <div className="space-y-1.5">
                             <div className="flex justify-between items-center ml-1">
                                 <label
-                                    className="text-sm font-semibold text-slate-300"
+                                    className="text-sm font-semibold text-slate-700"
                                     htmlFor="password"
                                 >
                                     Password
                                 </label>
                                 <a
                                     href="#"
-                                    className="text-xs font-semibold text-blue-500 hover:text-blue-400 transition-colors"
+                                    className="text-xs font-semibold text-blue-600 hover:text-blue-700 transition-colors"
                                 >
                                     Forgot password?
                                 </a>
@@ -113,7 +119,7 @@ export default function LoginComponent() {
                             <div className="relative">
                                 <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                                     <svg
-                                        className="h-5 w-5 text-slate-500"
+                                        className="h-5 w-5 text-slate-400"
                                         fill="none"
                                         stroke="currentColor"
                                         viewBox="0 0 24 24"
@@ -134,7 +140,7 @@ export default function LoginComponent() {
                                     onChange={(e) => setPassword(e.target.value)}
                                     required
                                     placeholder="••••••••"
-                                    className="block w-full pl-11 pr-4 py-3 bg-slate-800/50 border border-slate-700 text-white rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all outline-none placeholder:text-slate-500"
+                                    className="block w-full pl-11 pr-4 py-2.5 bg-white border border-slate-200 text-slate-900 rounded-lg focus:ring-2 focus:ring-blue-500/10 focus:border-blue-500 transition-all outline-none placeholder:text-slate-400"
                                 />
                             </div>
                         </div>
@@ -145,11 +151,11 @@ export default function LoginComponent() {
                                 id="remember-me"
                                 name="remember-me"
                                 type="checkbox"
-                                className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-slate-700 rounded cursor-pointer bg-slate-800"
+                                className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-slate-300 rounded cursor-pointer"
                             />
                             <label
                                 htmlFor="remember-me"
-                                className="ml-2 block text-sm text-slate-400 cursor-pointer select-none"
+                                className="ml-2 block text-sm text-slate-500 cursor-pointer select-none"
                             >
                                 Remember this device
                             </label>
@@ -158,51 +164,36 @@ export default function LoginComponent() {
                         {/* Login Button */}
                         <button
                             type="submit"
-                            className="group relative w-full flex justify-center py-4 px-4 border border-transparent text-sm font-bold rounded-xl text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all shadow-lg hover:shadow-blue-500/25 disabled:bg-gray-400 disabled:cursor-not-allowed disabled:hover:scale-100 transform hover:scale-[1.02]"
+                            className="w-full flex justify-center py-3 px-4 border border-transparent text-sm font-bold rounded-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none transition-all shadow-sm disabled:bg-slate-300 disabled:cursor-not-allowed"
                         >
-                            <span className="absolute left-0 inset-y-0 flex items-center pl-3">
-                                <svg
-                                    className="h-5 w-5 text-blue-400 group-hover:text-blue-300 transition-colors"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    viewBox="0 0 24 24"
-                                >
-                                    <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        strokeWidth="2"
-                                        d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
-                                    />
-                                </svg>
-                            </span>
                             Sign In
                         </button>
 
                         {/* Register Link */}
-                        <p className="text-center text-sm text-slate-400">
+                        <p className="text-center text-sm text-slate-500">
                             Don't have an account?{" "}
                             <Link
                                 to="/auth/register"
-                                className="font-bold text-blue-500 hover:text-blue-400 transition-colors"
+                                className="font-bold text-blue-600 hover:text-blue-700 transition-colors"
                             >
                                 Join now
                             </Link>
                         </p>
 
                         {/* Divider */}
-                        <div className="relative flex items-center py-4">
-                            <div className="flex-grow border-t border-slate-800"></div>
-                            <span className="flex-shrink mx-4 text-slate-500 text-xs font-semibold uppercase tracking-wider">
+                        <div className="relative flex items-center py-2">
+                            <div className="flex-grow border-t border-slate-100"></div>
+                            <span className="flex-shrink mx-4 text-slate-400 text-[10px] font-bold uppercase tracking-wider">
                                 Or continue with
                             </span>
-                            <div className="flex-grow border-t border-slate-800"></div>
+                            <div className="flex-grow border-t border-slate-100"></div>
                         </div>
 
                         {/* Social Login Buttons */}
                         <div className="grid grid-cols-2 gap-4">
                             <button
                                 type="button"
-                                className="flex items-center justify-center py-3 px-4 border border-slate-700 rounded-xl bg-slate-800/50 hover:bg-slate-800 transition-all shadow-sm hover:shadow-md group"
+                                className="flex items-center justify-center py-2.5 px-4 border border-slate-200 rounded-lg bg-white hover:bg-slate-50 transition-colors shadow-sm"
                             >
                                 <svg className="w-5 h-5 mr-2" viewBox="0 0 48 48">
                                     <path
@@ -222,18 +213,18 @@ export default function LoginComponent() {
                                         d="M43.611,20.083L43.611,20.083L42,20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"
                                     ></path>
                                 </svg>
-                                <span className="text-sm font-semibold text-slate-300">
+                                <span className="text-sm font-semibold text-slate-700">
                                     Google
                                 </span>
                             </button>
                             <button
                                 type="button"
-                                className="flex items-center justify-center py-3 px-4 border border-slate-700 rounded-xl bg-slate-800/50 hover:bg-slate-800 transition-all shadow-sm hover:shadow-md group"
+                                className="flex items-center justify-center py-2.5 px-4 border border-slate-200 rounded-lg bg-white hover:bg-slate-50 transition-colors shadow-sm"
                             >
                                 <svg className="w-5 h-5 mr-2" fill="#1877F2" viewBox="0 0 24 24">
                                     <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
                                 </svg>
-                                <span className="text-sm font-semibold text-slate-300">
+                                <span className="text-sm font-semibold text-slate-700">
                                     Facebook
                                 </span>
                             </button>
