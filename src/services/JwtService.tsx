@@ -3,7 +3,7 @@ import { jwtDecode } from "jwt-decode";
 interface jwtPayload {
     exp: number
     iat: number
-    roles: string[]
+    roles: string | string[]
     sub: string
 }
 
@@ -17,5 +17,8 @@ export const decodeJwt = (): jwtPayload | null => {
 
 export const exportRole = () => {
     const payload = decodeJwt();
-    return payload?.roles.find(item => item.startsWith("ROLE_"))
+    if (!payload) return null;
+
+    const roles = typeof payload.roles === 'string' ? payload.roles.split(',') : payload.roles;
+    return roles.find(item => item.startsWith("ROLE_"));
 }
