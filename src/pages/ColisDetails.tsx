@@ -1,36 +1,100 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { colis } from '../interfaces/Colis';
 import { COLIS_STATUS } from '../interfaces/enums/ColisStatus';
 import { COLIS_PRIORITY } from '../interfaces/enums/ColisPriority';
 import { getColisById } from '../services/ColisService';
+import { getAllLivreurs, assignLivreur, updateColisStatus } from '../services/LivreurService';
+import { LivreurModel } from '../interfaces/LivreurModel';
+import { exportRole } from '../services/JwtService';
 import { toast } from 'sonner';
+import { Loader2, Plus, UserCheck, RefreshCw } from 'lucide-react';
 import CustomSpinner from '../components/Spinner';
 import ProductComponent from '../components/Product';
 
-
 export default function ColisDetails() {
     const { id } = useParams<{ id: string }>();
+    const navigate = useNavigate();
     const [data, setData] = useState<colis | null>(null);
     const [loading, setLoading] = useState(false);
+    const [livreurs, setLivreurs] = useState<LivreurModel[]>([]);
+    const [selectedLivreurId, setSelectedLivreurId] = useState('');
+    const [isAssigning, setIsAssigning] = useState(false);
+
+    const [statusSelect, setStatusSelect] = useState("");
+    const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
+
+    const currentRole = exportRole();
+    const isAdmin = currentRole === "ROLE_Manager" || currentRole === "ROLE_Admin";
+    const isLivreur = currentRole === "ROLE_Livreur";
+
+    const fetchColisData = async () => {
+        try {
+            setLoading(true);
+            const resp = await getColisById(id!);
+            setData(resp);
+
+            if (isAdmin) {
+                const allLivreurs = await getAllLivreurs();
+                if (resp.status === COLIS_STATUS.IN_STOCK) {
+                    setLivreurs(allLivreurs.filter(l => l.city.nom.toLowerCase().includes("maroc")));
+                } else {
+                    setLivreurs(allLivreurs.filter(l => l.city.nom.toLowerCase().includes(resp.city.nom.toLowerCase())));
+                }
+            }
+        } catch (error: any) {
+            toast.error(error.error?.message || "Something went wrong!");
+        } finally {
+            setLoading(false);
+        }
+    };
 
     useEffect(() => {
-        const loadColisById = async () => {
-            try {
-                setLoading(true);
-                const resp: colis = await getColisById(id!);
-                console.log(resp)
-                setData(resp);
-            }
-            catch (error: any) {
-                toast.error(error.error.message || "Something went wrong!");
-            } finally {
-                setLoading(false);
-            }
+        fetchColisData();
+    }, [id]);
+
+    const handleAssignLivreur = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!selectedLivreurId) {
+            toast.error("Please select a livreur");
+            return;
         }
 
-        loadColisById();
-    }, [id]);
+        try {
+            setIsAssigning(true);
+            await assignLivreur(id!, selectedLivreurId);
+            toast.success("Livreur assigned successfully!");
+            fetchColisData();
+        } catch (error: any) {
+            toast.error(error.error?.message || "Failed to assign livreur");
+        } finally {
+            setIsAssigning(false);
+        }
+    };
+
+    const handleUpdateStatus = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!statusSelect) {
+            toast.error("Please select a status");
+            return;
+        }
+
+        try {
+            setIsUpdatingStatus(true);
+            await updateColisStatus(id!, statusSelect);
+            toast.success("Status updated successfully!");
+
+            if (statusSelect === COLIS_STATUS.IN_STOCK) {
+                navigate('/colis');
+            } else {
+                fetchColisData();
+            }
+        } catch (error: any) {
+            toast.error(error.error?.message || "Failed to update status");
+        } finally {
+            setIsUpdatingStatus(false);
+        }
+    };
 
     const getStatusStyles = (status: COLIS_STATUS) => {
         switch (status) {
@@ -52,8 +116,9 @@ export default function ColisDetails() {
     };
 
     const dateFormatter = (date: string) => {
+        if (!date) return '';
         const [formattedDate, timePart] = date.split("T");
-        const formattedTime = timePart.split(":").slice(0, 2).join(":");
+        const formattedTime = timePart?.split(":").slice(0, 2).join(":") || '';
         return `${formattedDate} ${formattedTime}`;
     }
 
@@ -62,7 +127,6 @@ export default function ColisDetails() {
     return (
         <div className="min-h-screen bg-slate-50 pt-24 pb-12 px-4 sm:px-6 lg:px-8">
             <div className="max-w-7xl mx-auto">
-                {/* Header / Breadcrumbs */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
                     <div>
                         <Link to="/colis" className="text-slate-500 hover:text-blue-600 text-sm flex items-center gap-2 mb-2 transition-colors font-medium">
@@ -88,10 +152,7 @@ export default function ColisDetails() {
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                    {/* Main Content (Left + Middle merge) */}
                     <div className="lg:col-span-8 space-y-8">
-
-                        {/* Summary Card */}
                         <div className="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-sm">
                             <div className="flex flex-col md:flex-row justify-between gap-8">
                                 <div className="flex-1">
@@ -145,7 +206,6 @@ export default function ColisDetails() {
                             </div>
                         </div>
 
-                        {/* Products List */}
                         <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
                             <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
                                 <h3 className="text-slate-900 font-bold">Contenu du colis</h3>
@@ -166,7 +226,6 @@ export default function ColisDetails() {
                             </div>
                         </div>
 
-                        {/* History / Timeline */}
                         <div className="bg-white border border-slate-200 rounded-2xl p-6 md:p-8 shadow-sm">
                             <h3 className="text-slate-900 font-bold text-lg mb-8">Suivi de livraison</h3>
                             <div className="space-y-8 relative before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-px before:bg-slate-100">
@@ -192,10 +251,74 @@ export default function ColisDetails() {
                         </div>
                     </div>
 
-                    {/* Sidebar (Expéditeur / Destinataire / Livreur) */}
                     <div className="lg:col-span-4 space-y-6">
+                        {isAdmin && !data.livreur && (
+                            <div className="bg-white border-2 border-slate-900 rounded-2xl p-6 shadow-sm overflow-hidden relative">
+                                <form onSubmit={handleAssignLivreur}>
+                                    <div className="flex items-center gap-3 mb-6">
+                                        <div className="w-8 h-8 rounded-lg bg-slate-900 flex items-center justify-center text-white">
+                                            <UserCheck size={18} />
+                                        </div>
+                                        <h3 className="text-slate-900 font-bold text-sm uppercase tracking-tight">Affecter un Livreur</h3>
+                                    </div>
+                                    <div className="space-y-4 relative z-10">
+                                        <select
+                                            value={selectedLivreurId}
+                                            onChange={(e) => setSelectedLivreurId(e.target.value)}
+                                            className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:ring-2 focus:ring-slate-900 transition-all"
+                                        >
+                                            <option value="">Sélectionner un livreur...</option>
+                                            {livreurs.map(l => (
+                                                <option key={l.id} value={l.id}>{l.prenom} {l.nom} ({l.city.nom})</option>
+                                            ))}
+                                        </select>
+                                        <button
+                                            type="submit"
+                                            disabled={isAssigning || !selectedLivreurId}
+                                            className="w-full py-3 bg-slate-900 text-white font-bold rounded-xl hover:bg-slate-800 transition-all flex items-center justify-center gap-2 text-xs uppercase tracking-widest disabled:opacity-50"
+                                        >
+                                            {isAssigning ? <Loader2 className="animate-spin" size={16} /> : <Plus size={16} />}
+                                            {isAssigning ? 'Affectation...' : 'Assigner au Livreur'}
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        )}
 
-                        {/* Sender Card */}
+                        {isLivreur && (
+                            <div className="bg-white border-2 border-blue-600 rounded-2xl p-6 shadow-sm overflow-hidden relative">
+                                <form onSubmit={handleUpdateStatus}>
+                                    <div className="flex items-center gap-3 mb-6">
+                                        <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white">
+                                            <RefreshCw size={18} />
+                                        </div>
+                                        <h3 className="text-blue-600 font-bold text-sm uppercase tracking-tight">Mettre à Jour le Statut</h3>
+                                    </div>
+                                    <div className="space-y-4 relative z-10">
+                                        <select
+                                            value={statusSelect}
+                                            onChange={(e) => setStatusSelect(e.target.value)}
+                                            className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium outline-none focus:ring-2 focus:ring-blue-600/20 transition-all"
+                                        >
+                                            <option value="" disabled>Sélectionner un Statut...</option>
+                                            <option value="CREATED">Created</option>
+                                            <option value="COLLECTED">Collected</option>
+                                            <option value="IN_STOCK">In Stock</option>
+                                            <option value="LIVRED">Livred</option>
+                                        </select>
+                                        <button
+                                            type="submit"
+                                            disabled={isUpdatingStatus || !statusSelect}
+                                            className="w-full py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-all flex items-center justify-center gap-2 text-xs uppercase tracking-widest disabled:opacity-50"
+                                        >
+                                            {isUpdatingStatus ? <Loader2 className="animate-spin" size={16} /> : <RefreshCw size={16} />}
+                                            {isUpdatingStatus ? 'Mise à jour...' : 'Mettre au statut'}
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        )}
+
                         <div className="bg-white border border-slate-200 rounded-2xl p-6 relative overflow-hidden shadow-sm">
                             <h3 className="text-slate-400 text-[10px] font-bold uppercase tracking-wider mb-5">Expéditeur</h3>
                             <div className="relative z-10">
@@ -230,7 +353,6 @@ export default function ColisDetails() {
                             </div>
                         </div>
 
-                        {/* Receiver Card */}
                         <div className="bg-white border border-slate-200 rounded-2xl p-6 relative overflow-hidden shadow-sm">
                             <h3 className="text-slate-400 text-[10px] font-bold uppercase tracking-wider mb-5">Destinataire</h3>
                             <div className="relative z-10">
@@ -265,7 +387,6 @@ export default function ColisDetails() {
                             </div>
                         </div>
 
-                        {/* Livreur Card */}
                         {data.livreur && (
                             <div className="bg-blue-600 border border-blue-700 rounded-2xl p-6 shadow-md text-white">
                                 <h3 className="text-blue-100 text-[10px] font-bold uppercase tracking-wider mb-5">Livreur Assigné</h3>
@@ -280,7 +401,6 @@ export default function ColisDetails() {
                                 </div>
                             </div>
                         )}
-
                     </div>
                 </div>
             </div>

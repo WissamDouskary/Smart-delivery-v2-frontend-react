@@ -10,6 +10,7 @@ import RegisterComponent from "./pages/Register";
 import Unauthorized from "./pages/Unauthorized";
 import ColisDetails from "./pages/ColisDetails";
 import CreateColis from "./pages/CreateColis";
+import TestComponent from "./pages/TestComponent";
 
 export default function Routing() {
   return (
@@ -46,6 +47,7 @@ export default function Routing() {
         </HasAuthority>
       } />
       <Route path="/unauthorized" element={<Unauthorized />} />
+      <Route path="/test" element={<TestComponent />} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   )
