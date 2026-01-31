@@ -18,9 +18,9 @@ function Colis() {
                 setLoading(true);
                 const resp: colis[] = await getAllColis();
                 setColis(resp);
-                console.log(exportRole())
             }
             catch (error: any) {
+                console.log(error)
                 toast.error(error?.error?.message || "Something went wrong!");
             } finally {
                 setLoading(false);
